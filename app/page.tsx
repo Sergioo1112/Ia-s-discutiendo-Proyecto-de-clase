@@ -1,9 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Badge } from "@/components/ui/badge"
 
 //librerias creadas
 import { AppHeader } from "@/components/header/Pageheader";
+
 
 
 
@@ -96,144 +103,92 @@ export default function Home()
 
   //interfaz final visible
   return (
-<>
+    <>
     <AppHeader />
 
-    <main
-      style={{
-        maxWidth: 900,
-        margin: "0 auto",
-        padding: 24,
-        fontFamily: "system-ui",
-      }}
-    >
+    <main className="relative max-w-md mx-auto bg-neutral-100 h-[90vh] flex flex-col rounded-lg shadow-lg border border-gray-200 overflow-hidden">
 
-
-
-      {/*titiulo*/}
-      <h1 style={{ fontSize: 22, marginBottom: 8 }}>{title}</h1>
-
-      <p style={{ marginTop: 0, opacity: 0.8 }}>
-        Botón “Siguiente turno” alterna entre OpenAI (cloud) y Llama (local).
-      </p>
-
-      {/* Controles */}
-      <div style={{ display: "flex", gap: 12, marginBottom: 12 }}>
-        {/* Input del tema (solo editable antes de empezar) */}
-        <input
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          placeholder="Tema inicial"
-          style={{
-            flex: 1,
-            padding: 10,
-            borderRadius: 8,
-            border: "1px solid #ccc",
-          }}
-          disabled={loading || history.length > 0}
-        />
-
-        {/*boton iniciar conversacion */}
-        <button
-          onClick={startConversation}
-          disabled={loading || history.length>9}//<-- se desactiva al llegar a 10 mensajes
-          style={{
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: "1px solid #ccc",
-          }}
-        >
-          {
-            loading
-            ? "Generando conversación..."
-            : history.length >= 10
-            ? "Conversación finalizada"
-            : "Iniciar conversación"
-          }
-        </button>
-
-        {/* Botón reset */}
-        <button
-          onClick={reset}
-          disabled={loading}
-          style={{
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: "1px solid #ccc",
-          }}
-        >
-          Reset
-        </button>
+      {/* Header*/}
+      <div className="bg-emerald-600 text-white p-4 flex items-center gap-3">
+        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center font-bold">
+          🧠
+        </div>
+        <div>
+          <h1 className="text-lg font-semibold">{title}</h1>
+          <p className="text-xs text-white/70">Conversación entre dos IA</p>
+        </div>
       </div>
 
-      {/* Mensaje de error */}
-      {error && (
-        <div
-          style={{
-            padding: 12,
-            borderRadius: 8,
-            border: "1px solid #f99",
-            marginBottom: 12,
-          }}
-        >
-          <strong>Error:</strong> <span>{error}</span>
-        </div>
-      )}
-
-      {/* Caja de conversación */}
-      <div
-        style={{
-          minHeight: 360,
-          padding: 12,
-          borderRadius: 12,
-          border: "1px solid #ddd",
-          background: "#fafafa",
-          overflowY: "auto",
-          whiteSpace: "pre-wrap",
-        }}
-      >
-        {/* Mensaje inicial */}
-        {history.length === 0 ? 
-        (
-          <div style={{ opacity: 0.6 }}>
-            Aún no hay conversación. Pulsa “Siguiente turno” para que empiece
-            OpenAI.
-          </div>
-        ) : 
-        (
-          // Renderizamos cada mensaje del historial
-          history.map((m, i) => 
-          (
-            <div
-              key={i}
-              style={{
-                marginBottom: 10,
-                padding: 10,
-                borderRadius: 10,
-                border: "1px solid #e5e5e5",
-                background: "white",
-              }}
-            >
-              {/* Quién habla */}
+      {/* Zona de conversación */}
+      <div className="flex-1 overflow-y-auto bg-chat-pattern p-4 space-y-3 relative">
+        {history.length === 0 ? (
+          <p className="text-center text-gray-500 italic text-sm mt-10">
+            No hay mensajes aún. Pulsa”.
+          </p>
+        ) : (
+          history.map((m, i) => {
+            const isAI1 = m.speaker === "openai"
+            return (
               <div
-                style={{
-                  fontSize: 12,
-                  opacity: 0.7,
-                  marginBottom: 6,
-                }}
+                key={i}
+                className={`flex ${isAI1 ? "justify-end" : "justify-start"}`}
               >
-                {m.speaker.toUpperCase()}
+                <div
+                  className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
+                    isAI1
+                      ? "bg-emerald-500 text-white rounded-br-none"
+                      : "bg-white text-gray-900 rounded-bl-none border border-gray-200"
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap">{m.content}</p>
+                </div>
               </div>
+            )
+          })
+        )}
+      </div>
 
-              {/* Texto del mensaje */}
-              <div>{m.content}</div>
-            </div>
-          ))
+      {/* Barra inferior con controles */}
+      <div className="p-3 bg-white border-t border-gray-200 space-y-2">
+        <div className="flex gap-2">
+          <Input
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder="Tema inicial..."
+            disabled={loading || history.length > 0}
+            className="flex-1 text-gray-800 border-gray-300"
+          />
+          <Button
+            onClick={startConversation}
+            disabled={loading || history.length > 9}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+          >
+            {loading
+              ? "Generando..."
+              : history.length >= 10
+              ? "Fin"
+              : "Iniciar"}
+          </Button>
+        </div>
+
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            onClick={reset}
+            disabled={loading}
+            className="border-gray-400 text-gray-700 hover:bg-gray-100 text-xs"
+          >
+            Reset
+          </Button>
+        </div>
+
+        {error && (
+          <div className="text-red-600 text-sm p-2 bg-red-50 border border-red-200 rounded">
+            {error}
+          </div>
         )}
       </div>
     </main>
-  </>/*fin del app header */
-
-
-  );
+  </>
+)
 }
